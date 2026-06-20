@@ -38,7 +38,7 @@ class Milestone(db.Model):
     due_date = db.Column(db.Date)
     completed_at = db.Column(db.DateTime, default = None)
     actions = db.relationship('Action', backref = 'milestone', lazy = 'dynamic')
-    goal = db.Column(db.Integer, db.ForeignKey('goal.id'))
+    goal_id = db.Column(db.Integer, db.ForeignKey('goal.id'))
     importance = db.Column(db.Integer)
     estimated_hour = db.Column(db.Float)
 
@@ -52,7 +52,7 @@ class Action(db.Model):
     estimated_hour = db.Column(db.Float)
     due_date = db.Column(db.Date, default = None)
     completed_at = db.Column(db.DateTime, default = None)
-    milestone = db.Column(db.Integer, db.ForeignKey('milestone.id'))
+    milestone_id = db.Column(db.Integer, db.ForeignKey('milestone.id'))
 
     def __repr__(self):
         return '<Action: {}>'.format(self.content)

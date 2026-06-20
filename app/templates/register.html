@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div>
+        <h1> Register Now </h1>
+        <form method="POST" action="{{url_for('main.register')}}">
+            {{ register.hidden_tag() }}
+            
+            <div>
+                <P>{{ register.email.label }}</P> 
+                <p>{{ register.email() }}</p>
+            </div>
+            <div>
+                <p>{{ register.username.label }}</p>
+                <p>{{ register.username() }}</p>
+            </div>
+            <div>
+                <p>{{ register.password1.label }} </p>
+                <p>{{ register.password1() }}</p>
+            </div>
+            <div>
+                <p>{{ register.password2.label }} </p>
+                <p>{{ register.password2() }}</p>
+            </div>
+            <div>
+                {% if register.password2.errors %}
+                    {% for message in register.password2.errors %}
+                        <p>{{message}}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <div>
+                <p>{{ register.submit()}}</p>
+            </div>
+        </form>
+    </div>
+
+{% endblock %}

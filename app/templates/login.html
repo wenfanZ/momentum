@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div>
+        <h1> Login </h1>
+        <form method="POST" action="{{url_for('main.login')}}">
+            {{ login.hidden_tag() }}
+            
+            <div>
+                <P>{{ login.email.label }}</P> 
+                <p>{{ login.email() }}</p>
+            </div>
+            <div>
+                <p>{{ login.password.label }} </p>
+                <p>{{ login.password() }}</p>
+            </div>
+            <div>
+                <p>{{ login.submit()}}</p>
+            </div>
+        </form>
+    </div>
+
+{% endblock %}
