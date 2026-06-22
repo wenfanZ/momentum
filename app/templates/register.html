@@ -1,35 +1,33 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <div>
+    <div class="form-card">
         <h1> Register Now </h1>
         <form method="POST" action="{{url_for('main.register')}}">
             {{ register.hidden_tag() }}
             
-            <div>
+            <div class="form-field">
                 <P>{{ register.email.label }}</P> 
                 <p>{{ register.email() }}</p>
             </div>
-            <div>
+            <div class="form-field">
                 <p>{{ register.username.label }}</p>
                 <p>{{ register.username() }}</p>
             </div>
-            <div>
+            <div class="form-field">
                 <p>{{ register.password1.label }} </p>
                 <p>{{ register.password1() }}</p>
             </div>
-            <div>
+            <div class="form-field">
                 <p>{{ register.password2.label }} </p>
                 <p>{{ register.password2() }}</p>
             </div>
-            <div>
+            <div class="field-error">
                 {% if register.password2.errors %}
-                    {% for message in register.password2.errors %}
-                        <p>{{message}}</p>
-                    {% endfor %}
+                    <p>Passwords must match</p>
                 {% endif %}
             </div>
-            <div>
+            <div class="form-field">
                 <p>{{ register.submit()}}</p>
             </div>
         </form>
