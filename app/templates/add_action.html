@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="form-card">
+        <h1> Add Action </h1>
+        <form method="POST" action="{{url_for('main.add_action', goal_id = goal_id, milestone_id = milestone_id, action_id = action_id)}}">
+            {{ add_action.hidden_tag() }}
+            
+            <div class="form-field">
+                <P>{{ add_action.content.label }}</P> 
+                <p>{{ add_action.content() }}</p>
+            </div>
+            <div class="form-field">
+                <p>{{ add_action.due_date.label }} </p>
+                <p>{{ add_action.due_date() }}</p>
+            </div>
+            <div class="form-field">
+                <p>{{ add_action.time.label }} </p>
+                <p>{{ add_action.time() }}</p>
+            </div>
+            <div class="form-field">
+                <p>{{ add_action.submit()}}</p>
+            </div>
+        </form>
+    </div>
+{% endblock %}

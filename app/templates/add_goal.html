@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="form-card">
+        <h1> Add Goal </h1>
+        <form method="POST" action="{{url_for('main.add_goal', goal_id = goal_id)}}">
+            {{ add_goal.hidden_tag() }}
+            
+            <div class="form-field">
+                <P>{{ add_goal.content.label }}</P> 
+                <p>{{ add_goal.content() }}</p>
+            </div>
+            <div class="form-field">
+                <p>{{ add_goal.due_date.label }} </p>
+                <p>{{ add_goal.due_date() }}</p>
+            </div>
+            <div class="form-field">
+                <p>{{ add_goal.importance.label }} </p>
+                <p>{{ add_goal.importance() }}</p>
+            </div>
+            <div class="form-field">
+                <p>{{ add_goal.add_milestone()}}</p>
+            </div>
+            <div class="form-field">
+                <p>{{ add_goal.submit()}}</p>
+            </div>
+        </form>
+    </div>
+    <div class="item-section">
+        <h2>Milestones</h2>
+        <div class="item-list-grid">
+            {% for milestone in milestones %}
+                <div class="item-card">
+                    <a href = "{{url_for('main.add_milestone', goal_id = goal_id, milestone_id = milestone.id)}}">{{milestone.content}}</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

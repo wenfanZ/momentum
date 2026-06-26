@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, TextAreaField, PasswordField
+from wtforms import StringField, SubmitField, TextAreaField, PasswordField, DateField, SelectField, FloatField
 from wtforms.validators import DataRequired, EqualTo, Length
 
 class RegistorForm(FlaskForm):
@@ -19,3 +19,23 @@ class ChangePasswordForm(FlaskForm):
     new_password1 = PasswordField("New Password", validators=[DataRequired(), Length(min=8)])
     new_password2 = PasswordField("Confirm Password", validators=[DataRequired(), EqualTo("new_password1")])
     submit = SubmitField("Submit")
+
+class GoalForm(FlaskForm):
+    content = TextAreaField("Goal", validators=[DataRequired()])
+    due_date = DateField("Due Date", validators=[DataRequired()])
+    importance = SelectField("Urgency", choices=[(i, i) for i in range(1, 11)], coerce=int, validators=[DataRequired()])
+    submit = SubmitField("Submit")
+    add_milestone = SubmitField("Add Milestone")
+
+class MilestoneForm(FlaskForm):
+    content = TextAreaField("Milestone", validators=[DataRequired()])
+    due_date = DateField("Due Date", validators=[DataRequired()])
+    importance = SelectField("Urgency", choices=[(i, i) for i in range(1, 11)], coerce=int, validators=[DataRequired()])
+    add_action = SubmitField("Add Action")
+    submit = SubmitField("submit")
+
+class ActionForm(FlaskForm):
+    content = TextAreaField("Action", validators=[DataRequired()])
+    due_date = DateField("Due Date", validators=[DataRequired()])
+    time = FloatField("Estimated time of completion(hours)", validators=[DataRequired()])
+    submit = SubmitField("Submit Action")
