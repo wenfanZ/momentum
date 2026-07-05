@@ -5,6 +5,7 @@ from app.models import User, Goal, Milestone, Action
 from app import db
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash
+from sqlalchemy import func
 
 bp = Blueprint('main', __name__)
 
@@ -79,12 +80,6 @@ def change_password():
             return render_template("change_password.html", password = my_change)
     else:
         return render_template("change_password.html", password = my_change)
-
-@bp.route("/view_all", methods=["GET"])
-@login_required
-def view_all():
-    goals = Goal.query.filter(Goal.owner == current_user.id).order_by(Goal.due_date.asc()).all()
-    return render_template("view_all.html", goals = goals)
 
 @bp.route("/view_all/<int:id>", methods=["GET"])
 @login_required
@@ -234,3 +229,153 @@ def add_action(goal_id, milestone_id, action_id):
                 return render_template("add_action.html", add_action = add_action, goal_id = goal_id, milestone_id = milestone_id, action_id = action_id)
         else:
             return render_template("add_action.html", add_action = add_action, goal_id = goal_id, milestone_id = milestone_id, action_id = action_id)
+
+@bp.route("/view_all", methods=["GET"])
+@login_required
+def view_all():
+    goals = Goal.query.filter(Goal.owner == current_user.id).order_by(Goal.due_date.asc()).all()
+    return render_template("view_all.html", goals = goals)
+
+@bp.route("/goal/<int:goal_id>", methods=["GET", "POST"])
+@login_required
+def goal(goal_id):
+    edit_form = EditForm()
+    goal_form = GoalForm()
+    goal = Goal.query.filter_by(id = goal_id).first()
+    if edit_form.validate_on_submit():
+        if edit_form.edit.data:
+            goal_form.content.data = goal.content
+            goal_form.due_date.data = goal.due_date
+            goal_form.importance.data = goal.importance
+            return render_template("goal.html", goal = goal, editable = True, edit_form = edit_form, goal_form = goal_form)
+        else:
+            for milestone in goal.milestones:
+                for action in milestone.actions:
+                    db.session.delete(action)
+                db.session.delete(milestone)
+            db.session.delete(goal)
+            try:
+                db.session.commit()
+                flash("Goal deleted")
+                return redirect(url_for("main.view_all"))
+            except Exception:
+                db.session.rollback()
+                flash("Goal delete failed")
+                return render_template("goal.html", goal = goal, editable = False, edit_form = edit_form)
+    elif goal_form.validate_on_submit():
+        if goal_form.due_date.data < db.session.query(func.max(Milestone.due_date)).filter_by(goal_id=goal_id).scalar():
+            flash("Please input a valide due date")
+            return render_template("goal.html", goal = goal, editable = True, edit_form = edit_form, goal_form = goal_form)
+        else:
+            goal.content = goal_form.content.data
+            goal.due_date = goal_form.due_date.data
+            goal.importance = goal_form.importance.data
+            try:
+                db.session.commit()
+                flash("Change Saved")
+                return redirect(url_for('main.goal', goal_id = goal_id))
+            except Exception:
+                db.session.rollback()
+                flash("Changed Failed")
+                return render_template("goal.html", goal = goal, editable = True, edit_form = edit_form, goal_form = goal_form)
+    else:
+        return render_template("goal.html", goal = goal, editable = False, edit_form = edit_form)
+    
+@bp.route("/milestone/<int:milestone_id>", methods=["GET", "POST"])
+@login_required
+def milestone(milestone_id):
+    edit_form = EditForm()
+    milestone_form = MilestoneForm()
+    milestone = Milestone.query.filter_by(id = milestone_id).first()
+    if edit_form.validate_on_submit():
+        if edit_form.edit.data:
+            milestone_form.content.data = milestone.content
+            milestone_form.due_date.data = milestone.due_date
+            milestone_form.importance.data = milestone.importance
+            return render_template("milestone.html", milestone = milestone, editable = True, edit_form = edit_form, milestone_form = milestone_form)
+        else:
+            for action in milestone.actions:
+                db.session.delete(action)
+            db.session.delete(milestone)
+            try:
+                db.session.commit()
+                flash("Milestone deleted")
+                return redirect(url_for("main.goal", goal_id = milestone.goal_id))
+            except Exception:
+                db.session.rollback()
+                flash("Milestone delete failed")
+                return render_template("milestone.html", milestone = milestone, editable = False, edit_form = edit_form)
+    elif milestone_form.validate_on_submit():
+        if (milestone_form.due_date.data < db.session.query(func.max(Action.due_date)).filter_by(milestone_id=milestone_id).scalar() or 
+            milestone_form.due_date.data > Goal.query.filter_by(id = milestone.goal_id).first().due_date):
+            flash("Please input a valide due date")
+            return render_template("milestone.html", milestone = milestone, editable = True, edit_form = edit_form, milestone_form = milestone_form)
+        else:
+            milestone.content = milestone_form.content.data
+            milestone.due_date = milestone_form.due_date.data
+            milestone.importance = milestone_form.importance.data
+            try:
+                db.session.commit()
+                flash("Change Saved")
+                return redirect(url_for('main.milestone', milestone_id = milestone_id))
+            except Exception:
+                db.session.rollback()
+                flash("Changed Failed")
+                return render_template("milestone.html", milestone = milestone, editable = True, edit_form = edit_form, milestone_form = milestone_form)
+    else:
+        return render_template("milestone.html", milestone = milestone, editable = False, edit_form = edit_form)
+    
+@bp.route("/action/<int:action_id>", methods=["GET", "POST"])
+@login_required
+def action(action_id):
+    edit_form = EditForm()
+    action_form = ActionForm()
+    action = Action.query.filter_by(id = action_id).first()
+    milestone = Milestone.query.filter_by(id = action.milestone_id).first()
+    if edit_form.validate_on_submit():
+        if edit_form.edit.data:
+            action_form.content.data = action.content
+            action_form.due_date.data = action.due_date
+            action_form.time.data = action.estimated_hour
+            return render_template("action.html", action = action, editable = True, edit_form = edit_form, action_form = action_form)
+        else:
+            db.session.delete(action)
+            try:
+                db.session.commit()
+                time = 0
+                actions = milestone.actions
+                for action in actions:
+                    time += action.estimated_hour
+                milestone.estimated_hour = time
+                db.session.commit()
+                flash("Action deleted")
+                return redirect(url_for("main.milestone", milestone_id = milestone.id))
+            except Exception:
+                db.session.rollback()
+                flash("Action delete failed")
+                return render_template("action.html", action = action, editable = False, edit_form = edit_form)
+    elif action_form.validate_on_submit():
+        if action_form.due_date.data > milestone.due_date:
+            flash("Please input a valide due date")
+            return render_template("action.html", action = action, editable = True, edit_form = edit_form, action_form = action_form)
+        else:
+            action.content = action_form.content.data
+            action.due_date = action_form.due_date.data
+            action.estimated_hour = action_form.time.data
+            try:
+                db.session.commit()
+                time = 0
+                actions = milestone.actions
+                for action in actions:
+                    time += action.estimated_hour
+                milestone.estimated_hour = time
+                db.session.commit()
+                flash("Change Saved")
+                return redirect(url_for('main.action', action_id = action_id))
+            except Exception:
+                db.session.rollback()
+                flash("Changed Failed")
+                return render_template("action.html", action = action, editable = True, edit_form = edit_form, action_form = action_form)
+    else:
+        return render_template("action.html", action = action, editable = False, edit_form = edit_form)
+    

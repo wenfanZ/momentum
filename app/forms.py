@@ -26,6 +26,7 @@ class GoalForm(FlaskForm):
     importance = SelectField("Urgency", choices=[(i, i) for i in range(1, 11)], coerce=int, validators=[DataRequired()])
     submit = SubmitField("Submit")
     add_milestone = SubmitField("Add Milestone")
+    save = SubmitField("Save")
 
 class MilestoneForm(FlaskForm):
     content = TextAreaField("Milestone", validators=[DataRequired()])
@@ -33,9 +34,15 @@ class MilestoneForm(FlaskForm):
     importance = SelectField("Urgency", choices=[(i, i) for i in range(1, 11)], coerce=int, validators=[DataRequired()])
     add_action = SubmitField("Add Action")
     submit = SubmitField("submit")
+    save = SubmitField("Save")
 
 class ActionForm(FlaskForm):
     content = TextAreaField("Action", validators=[DataRequired()])
     due_date = DateField("Due Date", validators=[DataRequired()])
     time = FloatField("Estimated time of completion(hours)", validators=[DataRequired()])
     submit = SubmitField("Submit Action")
+    save = SubmitField("Save")
+
+class EditForm(FlaskForm):
+    edit = SubmitField("Edit")
+    delete = SubmitField("Delete")
