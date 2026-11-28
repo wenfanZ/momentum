@@ -81,10 +81,6 @@ def change_password():
     else:
         return render_template("change_password.html", password = my_change)
 
-@bp.route("/view_all/<int:id>", methods=["GET"])
-@login_required
-def goal(id):
-    return render_template("goal.html")
 
 @bp.route("/add_goal",defaults={'goal_id':None} ,methods=["POST","GET"])
 @bp.route("/add_goal/<int:goal_id>", methods=["POST","GET"])
