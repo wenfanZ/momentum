@@ -69,7 +69,7 @@ def change_password():
             current_user.set_password(new_password)
             try:
                 db.session.commit()
-                flash("Password Chnaged")
+                flash("Password Changed")
                 return redirect(url_for("main.index"))
             except Exception:
                 db.session.rollback()
@@ -260,7 +260,7 @@ def goal(goal_id):
                 return render_template("goal.html", goal = goal, editable = False, edit_form = edit_form)
     elif goal_form.validate_on_submit():
         if goal_form.due_date.data < db.session.query(func.max(Milestone.due_date)).filter_by(goal_id=goal_id).scalar():
-            flash("Please input a valide due date")
+            flash("Please input a Valid due date")
             return render_template("goal.html", goal = goal, editable = True, edit_form = edit_form, goal_form = goal_form)
         else:
             goal.content = goal_form.content.data
@@ -304,7 +304,7 @@ def milestone(milestone_id):
     elif milestone_form.validate_on_submit():
         if (milestone_form.due_date.data < db.session.query(func.max(Action.due_date)).filter_by(milestone_id=milestone_id).scalar() or 
             milestone_form.due_date.data > Goal.query.filter_by(id = milestone.goal_id).first().due_date):
-            flash("Please input a valide due date")
+            flash("Please input a Valid due date")
             return render_template("milestone.html", milestone = milestone, editable = True, edit_form = edit_form, milestone_form = milestone_form)
         else:
             milestone.content = milestone_form.content.data
@@ -352,7 +352,7 @@ def action(action_id):
                 return render_template("action.html", action = action, editable = False, edit_form = edit_form)
     elif action_form.validate_on_submit():
         if action_form.due_date.data > milestone.due_date:
-            flash("Please input a valide due date")
+            flash("Please input a Valid due date")
             return render_template("action.html", action = action, editable = True, edit_form = edit_form, action_form = action_form)
         else:
             action.content = action_form.content.data
